@@ -49,6 +49,7 @@ fun mod(a, b) {
     let grown = chunk;
     while (chunk + chunk <= value) {
       grown = chunk + chunk;
+      // Doubling stops growing on a non-finite number, which is what would spin.
       if (grown == chunk) {
         return nil;
       }
