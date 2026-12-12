@@ -1,6 +1,64 @@
 // stack.pava
-// author: <AUTHOR_NAME>
+// author: talhaabidj
+//
+// A stack is an array. The top is the last element.
 
-// write functions here
+// push(stack, value)
+// Returns a new stack with value on top.
+fun push(stack, value) {
+  if (typeof(stack) != "OBJECT") {
+    return nil;
+  }
+  let len = length(stack);
+  let next[len + 1];
+  let i = 0;
+  while (i < len) {
+    next[i] = stack[i];
+    i = i + 1;
+  }
+  next[len] = value;
+  return next;
+}
+
+// pop(stack)
+// Returns a new stack with the top removed. An empty stack stays empty.
+fun pop(stack) {
+  if (typeof(stack) != "OBJECT") {
+    return nil;
+  }
+  let len = length(stack);
+  if (len == 0) {
+    let empty[0];
+    return empty;
+  }
+  let next[len - 1];
+  let i = 0;
+  while (i < len - 1) {
+    next[i] = stack[i];
+    i = i + 1;
+  }
+  return next;
+}
+
+// peek(stack)
+// Returns the top value, or nil when the stack is empty.
+fun peek(stack) {
+  if (typeof(stack) != "OBJECT" or length(stack) == 0) {
+    return nil;
+  }
+  return stack[length(stack) - 1];
+}
+
+// isEmpty(stack)
+// Returns true when the stack has no values.
+fun isEmpty(stack) {
+  if (typeof(stack) != "OBJECT") {
+    return nil;
+  }
+  if (length(stack) == 0) {
+    return true;
+  }
+  return false;
+}
 
 kaddo Stack;
