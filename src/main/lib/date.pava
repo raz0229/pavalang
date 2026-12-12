@@ -1,6 +1,202 @@
 // date.pava
-// author: <AUTHOR_NAME>
+// author: talhaabidj
+//
+// UTC only. A time before 1970-01-01 returns nil.
+// weekday is 0 on Sunday through 6 on Saturday.
 
-// write functions here
+// quot(a, b)
+// Returns how many times b fits in a, for a >= 0 and b > 0.
+// shortcut: exact for whole numbers up to 2^53, use a wider number past that
+fun quot(a, b) {
+  if (typeof(a) != "NUMBER" or typeof(b) != "NUMBER") {
+    return nil;
+  }
+  if (b == 0 or a < 0 or b < 0) {
+    return nil;
+  }
+  if (a < b) {
+    return 0;
+  }
+  let chunk = b;
+  let count = 1;
+  while (chunk + chunk <= a) {
+    let grown = chunk + chunk;
+    // Doubling stops growing on a non-finite number, which is what would spin.
+    if (grown == chunk) {
+      return nil;
+    }
+    chunk = grown;
+    count = count + count;
+  }
+  let left = a;
+  let result = 0;
+  while (count >= 1) {
+    if (left >= chunk) {
+      left = left - chunk;
+      result = result + count;
+    }
+    chunk = chunk / 2;
+    count = count / 2;
+  }
+  return result;
+}
+
+// rem(a, b)
+// Returns the leftover of quot(a, b), for a >= 0 and b > 0.
+fun rem(a, b) {
+  let q = quot(a, b);
+  if (q == nil) {
+    return nil;
+  }
+  return a - q * b;
+}
+
+// civil(ms)
+// Returns year, month, and day for a UTC millisecond count, as an array of three numbers.
+fun civil(ms) {
+  if (typeof(ms) != "NUMBER" or ms < 0) {
+    return nil;
+  }
+  let days = quot(ms, 86400000);
+  let z = days + 719468;
+  let era = quot(z, 146097);
+  let doe = z - era * 146097;
+  let yoeTop = doe - quot(doe, 1460) + quot(doe, 36524) - quot(doe, 146096);
+  let yoe = quot(yoeTop, 365);
+  let y = yoe + era * 400;
+  let doy = doe - (365 * yoe + quot(yoe, 4) - quot(yoe, 100));
+  let mp = quot(5 * doy + 2, 153);
+  let d = doy - quot(153 * mp + 2, 5) + 1;
+  let m = mp + 3;
+  if (mp >= 10) {
+    m = mp - 9;
+  }
+  if (m <= 2) {
+    y = y + 1;
+  }
+  let parts[3];
+  parts[0] = y;
+  parts[1] = m;
+  parts[2] = d;
+  return parts;
+}
+
+// now()
+// Returns the current UTC time in milliseconds.
+fun now() {
+  return clock();
+}
+
+// year(ms)
+// Returns the UTC year.
+fun year(ms) {
+  let parts = civil(ms);
+  if (parts == nil) {
+    return nil;
+  }
+  return parts[0];
+}
+
+// month(ms)
+// Returns the UTC month, from 1 to 12.
+fun month(ms) {
+  let parts = civil(ms);
+  if (parts == nil) {
+    return nil;
+  }
+  return parts[1];
+}
+
+// day(ms)
+// Returns the UTC day of the month, from 1 to 31.
+fun day(ms) {
+  let parts = civil(ms);
+  if (parts == nil) {
+    return nil;
+  }
+  return parts[2];
+}
+
+// hour(ms)
+// Returns the UTC hour, from 0 to 23.
+fun hour(ms) {
+  let tod = rem(ms, 86400000);
+  if (tod == nil) {
+    return nil;
+  }
+  return quot(tod, 3600000);
+}
+
+// minute(ms)
+// Returns the UTC minute, from 0 to 59.
+fun minute(ms) {
+  let tod = rem(ms, 86400000);
+  if (tod == nil) {
+    return nil;
+  }
+  return quot(rem(tod, 3600000), 60000);
+}
+
+// second(ms)
+// Returns the UTC second, from 0 to 59.
+fun second(ms) {
+  let tod = rem(ms, 86400000);
+  if (tod == nil) {
+    return nil;
+  }
+  return quot(rem(tod, 60000), 1000);
+}
+
+// weekday(ms)
+// Returns 0 for Sunday through 6 for Saturday.
+fun weekday(ms) {
+  if (typeof(ms) != "NUMBER" or ms < 0) {
+    return nil;
+  }
+  return rem(quot(ms, 86400000) + 4, 7);
+}
+
+// utc(year, month, day, hour, minute, second)
+// Returns the UTC millisecond count. Hour, minute, and second default to 0.
+// A date that is not a real day returns nil.
+fun utc(year, month, day, hour = 0, minute = 0, second = 0) {
+  if (typeof(year) != "NUMBER" or typeof(month) != "NUMBER" or typeof(day) != "NUMBER") {
+    return nil;
+  }
+  if (typeof(hour) != "NUMBER" or typeof(minute) != "NUMBER" or typeof(second) != "NUMBER") {
+    return nil;
+  }
+  if (year < 1970 or month < 1 or month > 12 or day < 1 or day > 31) {
+    return nil;
+  }
+  if (hour < 0 or hour > 23 or minute < 0 or minute > 59 or second < 0 or second > 59) {
+    return nil;
+  }
+  let y = year;
+  if (month <= 2) {
+    y = y - 1;
+  }
+  let era = quot(y, 400);
+  let yoe = y - era * 400;
+  let mp = month - 3;
+  if (month <= 2) {
+    mp = month + 9;
+  }
+  let doy = quot(153 * mp + 2, 5) + day - 1;
+  let doe = yoe * 365 + quot(yoe, 4) - quot(yoe, 100) + doy;
+  let days = era * 146097 + doe - 719468;
+  if (days < 0) {
+    return nil;
+  }
+  let ms = days * 86400000 + hour * 3600000 + minute * 60000 + second * 1000;
+  let parts = civil(ms);
+  if (parts == nil) {
+    return nil;
+  }
+  if (parts[0] != year or parts[1] != month or parts[2] != day) {
+    return nil;
+  }
+  return ms;
+}
 
 kaddo Date;
