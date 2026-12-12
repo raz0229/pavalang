@@ -1,14 +1,277 @@
 // string.pava
-// author: @raz0229
+// author: talhaabidj
 
-fun charAt(str, i) {
-    if (typeof(str) == "String"
-        and typeof(i) == "Number" 
-        and i < length(str)) {
-        return str[i];
-    } else {
-        return nil;
+// plain(value)
+// Returns a number as text, without a trailing ".0".
+fun plain(value) {
+  if (typeof(value) != "NUMBER") {
+    return nil;
+  }
+  let raw = string(value);
+  let n = length(raw);
+  if (n >= 2 and raw[n - 2] == "." and raw[n - 1] == "0") {
+    let out = "";
+    let i = 0;
+    while (i < n - 2) {
+      out = out + raw[i];
+      i = i + 1;
     }
+    return out;
+  }
+  return raw;
+}
+
+// charAt(str, index)
+// Returns the character at index, or nil when that spot does not exist.
+fun charAt(str, index) {
+  if (typeof(str) != "STRING" or typeof(index) != "NUMBER") {
+    return nil;
+  }
+  if (index < 0 or index >= length(str)) {
+    return nil;
+  }
+  return str[index];
+}
+
+// charCodeAt(str, index)
+// Returns the code of the character at index, or nil when that spot does not exist.
+fun charCodeAt(str, index) {
+  let ch = charAt(str, index);
+  if (ch == nil) {
+    return nil;
+  }
+  return getAsciiCode(ch);
+}
+
+// concat(left, right)
+// Joins two strings. A number is turned into text first.
+fun concat(left, right) {
+  if (typeof(left) == "NUMBER") {
+    left = plain(left);
+  }
+  if (typeof(right) == "NUMBER") {
+    right = plain(right);
+  }
+  if (typeof(left) != "STRING" or typeof(right) != "STRING") {
+    return nil;
+  }
+  return left + right;
+}
+
+// startsAt(str, index, search)
+// Returns true when search sits in str at index.
+fun startsAt(str, index, search) {
+  if (typeof(str) != "STRING" or typeof(search) != "STRING" or typeof(index) != "NUMBER") {
+    return nil;
+  }
+  if (index < 0) {
+    return false;
+  }
+  let n = length(search);
+  if (index + n > length(str)) {
+    return false;
+  }
+  let k = 0;
+  while (k < n) {
+    if (str[index + k] != search[k]) {
+      return false;
+    }
+    k = k + 1;
+  }
+  return true;
+}
+
+// includes(str, search)
+// Returns true when search occurs in str. An empty search is always found.
+fun includes(str, search) {
+  if (typeof(str) != "STRING" or typeof(search) != "STRING") {
+    return nil;
+  }
+  if (length(search) == 0) {
+    return true;
+  }
+  let i = 0;
+  let last = length(str) - length(search);
+  while (i <= last) {
+    if (startsAt(str, i, search)) {
+      return true;
+    }
+    i = i + 1;
+  }
+  return false;
+}
+
+// startsWith(str, search)
+// Returns true when str begins with search.
+fun startsWith(str, search) {
+  if (typeof(str) != "STRING" or typeof(search) != "STRING") {
+    return nil;
+  }
+  return startsAt(str, 0, search);
+}
+
+// endsWith(str, search)
+// Returns true when str ends with search.
+fun endsWith(str, search) {
+  if (typeof(str) != "STRING" or typeof(search) != "STRING") {
+    return nil;
+  }
+  if (length(search) > length(str)) {
+    return false;
+  }
+  return startsAt(str, length(str) - length(search), search);
+}
+
+// indexOf(str, search)
+// Returns the first index of search, or -1 when it is missing.
+fun indexOf(str, search) {
+  if (typeof(str) != "STRING" or typeof(search) != "STRING") {
+    return nil;
+  }
+  if (length(search) == 0) {
+    return 0;
+  }
+  let i = 0;
+  let last = length(str) - length(search);
+  while (i <= last) {
+    if (startsAt(str, i, search)) {
+      return i;
+    }
+    i = i + 1;
+  }
+  return -1;
+}
+
+// lastIndexOf(str, search)
+// Returns the last index of search, or -1 when it is missing.
+fun lastIndexOf(str, search) {
+  if (typeof(str) != "STRING" or typeof(search) != "STRING") {
+    return nil;
+  }
+  if (length(search) == 0) {
+    return length(str);
+  }
+  let i = length(str) - length(search);
+  while (i >= 0) {
+    if (startsAt(str, i, search)) {
+      return i;
+    }
+    i = i - 1;
+  }
+  return -1;
+}
+
+// substring(str, start, end)
+// Returns the text from start up to, but not including, end.
+fun substring(str, start, end) {
+  if (typeof(str) != "STRING" or typeof(start) != "NUMBER" or typeof(end) != "NUMBER") {
+    return nil;
+  }
+  if (start < 0 or end > length(str) or start > end) {
+    return nil;
+  }
+  let out = "";
+  let i = start;
+  while (i < end) {
+    out = out + str[i];
+    i = i + 1;
+  }
+  return out;
+}
+
+// replace(str, search, replacement)
+// Returns str with the first match swapped. A missing match leaves str as it is.
+fun replace(str, search, replacement) {
+  if (typeof(str) != "STRING" or typeof(search) != "STRING" or typeof(replacement) != "STRING") {
+    return nil;
+  }
+  if (length(search) == 0) {
+    return str;
+  }
+  let at = indexOf(str, search);
+  if (at == -1) {
+    return str;
+  }
+  return substring(str, 0, at) + replacement + substring(str, at + length(search), length(str));
+}
+
+// replaceAll(str, search, replacement)
+// Returns str with every match swapped. An empty search leaves str as it is.
+fun replaceAll(str, search, replacement) {
+  if (typeof(str) != "STRING" or typeof(search) != "STRING" or typeof(replacement) != "STRING") {
+    return nil;
+  }
+  if (length(search) == 0) {
+    return str;
+  }
+  let out = "";
+  let i = 0;
+  let step = length(search);
+  while (i < length(str)) {
+    if (startsAt(str, i, search)) {
+      out = out + replacement;
+      i = i + step;
+    } else {
+      out = out + str[i];
+      i = i + 1;
+    }
+  }
+  return out;
+}
+
+// toLower(str)
+// Returns str with A-Z turned into a-z. Other characters stay as they are.
+fun toLower(str) {
+  if (typeof(str) != "STRING") {
+    return nil;
+  }
+  let out = "";
+  let i = 0;
+  while (i < length(str)) {
+    let code = getAsciiCode(str[i]);
+    if (code >= 65 and code <= 90) {
+      code = code + 32;
+    }
+    out = out + fromAsciiCode(code);
+    i = i + 1;
+  }
+  return out;
+}
+
+// toUpper(str)
+// Returns str with a-z turned into A-Z. Other characters stay as they are.
+fun toUpper(str) {
+  if (typeof(str) != "STRING") {
+    return nil;
+  }
+  let out = "";
+  let i = 0;
+  while (i < length(str)) {
+    let code = getAsciiCode(str[i]);
+    if (code >= 97 and code <= 122) {
+      code = code - 32;
+    }
+    out = out + fromAsciiCode(code);
+    i = i + 1;
+  }
+  return out;
+}
+
+// trim(str)
+// Returns str with spaces removed from both ends.
+fun trim(str) {
+  if (typeof(str) != "STRING") {
+    return nil;
+  }
+  let start = 0;
+  let end = length(str);
+  while (start < end and getAsciiCode(str[start]) == 32) {
+    start = start + 1;
+  }
+  while (end > start and getAsciiCode(str[end - 1]) == 32) {
+    end = end - 1;
+  }
+  return substring(str, start, end);
 }
 
 kaddo String;
