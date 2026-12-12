@@ -1,6 +1,177 @@
 // map.pava
-// author: <AUTHOR_NAME>
+// author: talhaabidj
+//
+// A map is an array of pairs. Each pair is an array of key, then value.
+// get returns nil both when the key is missing and when the stored value is nil.
+// has tells those two apart.
 
-// write functions here
+// empty()
+// Returns a map with no pairs.
+fun empty() {
+  let map[0];
+  return map;
+}
+
+// pair(key, value)
+// Returns one key and value stored together.
+fun pair(key, value) {
+  let item[2];
+  item[0] = key;
+  item[1] = value;
+  return item;
+}
+
+// copy(arr)
+// Returns a new array with the same elements.
+fun copy(arr) {
+  let len = length(arr);
+  let next[len];
+  let i = 0;
+  while (i < len) {
+    next[i] = arr[i];
+    i = i + 1;
+  }
+  return next;
+}
+
+// append(arr, value)
+// Returns a new array with value added at the end.
+fun append(arr, value) {
+  let len = length(arr);
+  let next[len + 1];
+  let i = 0;
+  while (i < len) {
+    next[i] = arr[i];
+    i = i + 1;
+  }
+  next[len] = value;
+  return next;
+}
+
+// set(map, key, value)
+// Returns a new map with that pair. A key already present is replaced.
+fun set(map, key, value) {
+  if (typeof(map) != "OBJECT") {
+    return nil;
+  }
+  let len = length(map);
+  let i = 0;
+  while (i < len) {
+    if (map[i][0] == key) {
+      let next = copy(map);
+      next[i] = pair(key, value);
+      return next;
+    }
+    i = i + 1;
+  }
+  return append(map, pair(key, value));
+}
+
+// get(map, key)
+// Returns the value stored for key, or nil when the key is missing.
+fun get(map, key) {
+  if (typeof(map) != "OBJECT") {
+    return nil;
+  }
+  let i = 0;
+  while (i < length(map)) {
+    if (map[i][0] == key) {
+      return map[i][1];
+    }
+    i = i + 1;
+  }
+  return nil;
+}
+
+// has(map, key)
+// Returns true when key is present.
+fun has(map, key) {
+  if (typeof(map) != "OBJECT") {
+    return nil;
+  }
+  let i = 0;
+  while (i < length(map)) {
+    if (map[i][0] == key) {
+      return true;
+    }
+    i = i + 1;
+  }
+  return false;
+}
+
+// remove(map, key)
+// Returns a new map without the first pair for key.
+fun remove(map, key) {
+  if (typeof(map) != "OBJECT") {
+    return nil;
+  }
+  let len = length(map);
+  let found = false;
+  let i = 0;
+  while (i < len) {
+    if (map[i][0] == key) {
+      found = true;
+    }
+    i = i + 1;
+  }
+  if (found == false) {
+    return map;
+  }
+  let next[len - 1];
+  i = 0;
+  let j = 0;
+  let skipped = false;
+  while (i < len) {
+    if (skipped == false and map[i][0] == key) {
+      skipped = true;
+    } else {
+      next[j] = map[i];
+      j = j + 1;
+    }
+    i = i + 1;
+  }
+  return next;
+}
+
+// keys(map)
+// Returns the keys, in the order they were added.
+fun keys(map) {
+  if (typeof(map) != "OBJECT") {
+    return nil;
+  }
+  let len = length(map);
+  let out[len];
+  let i = 0;
+  while (i < len) {
+    out[i] = map[i][0];
+    i = i + 1;
+  }
+  return out;
+}
+
+// values(map)
+// Returns the values, in the order they were added.
+fun values(map) {
+  if (typeof(map) != "OBJECT") {
+    return nil;
+  }
+  let len = length(map);
+  let out[len];
+  let i = 0;
+  while (i < len) {
+    out[i] = map[i][1];
+    i = i + 1;
+  }
+  return out;
+}
+
+// size(map)
+// Returns how many pairs the map holds.
+fun size(map) {
+  if (typeof(map) != "OBJECT") {
+    return nil;
+  }
+  return length(map);
+}
 
 kaddo Map;
