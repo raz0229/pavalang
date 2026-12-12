@@ -1,13 +1,31 @@
+// Sample for the libraries in src/main/lib.
+// Run from the repo: PAVA_LIB_DIR=src/main/lib ./pava test.pava
+
 pao "string";
 pao "array";
+pao "stack";
+pao "map";
+pao "date";
 
-
-//print String.substring("hello", 0, 5);
-//print String.replaceAll("hello world", "l", "li");
+print String.concat("pa", "va");
 
 let arr = [1, 2, 3];
-arr = Array.push(arr, 4);   // Expected output: [1,2,3,4] (depending on your array formatting)
-print arr;
-arr = Array.pop(arr);       // Expected output: 4
-print arr;
-print Array.join(arr, ", "); // Expected output: "1, 2, 3"
+arr = Array.push(arr, 4);
+print Array.join(arr, ", ");
+arr = Array.pop(arr);
+print Array.join(arr, ", ");
+
+let stack = [];
+stack = Stack.push(stack, 1);
+stack = Stack.push(stack, 2);
+print Stack.peek(stack);
+stack = Stack.pop(stack);
+print Stack.peek(stack);
+
+let ages = Map.empty();
+ages = Map.set(ages, "ada", 36);
+print Map.get(ages, "ada");
+
+print Date.year(Date.utc(2020, 2, 29));
+print Date.month(Date.utc(2020, 2, 29));
+print Date.day(Date.utc(2020, 2, 29));
