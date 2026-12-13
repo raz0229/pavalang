@@ -200,6 +200,8 @@ a
 b    c \n
 
 ```
+
+In a file, `print` does not add a newline of its own. The interactive shell adds one after each line you enter. A `\n` inside the text is still a newline.
   
 
 ### 🔧Functions
@@ -614,75 +616,162 @@ Modules are separate Pava files that can contain function definitions and variab
 
   
 
-**Module file example:**
+**Module file example (`calc.pava`):**
 
 ```Pava
-
-fun addTwo(x, y) {
-
-return x + y;
-
+fun add(x, y) {
+  return x + y;
 }
 
-  
-
-fun multiplyTwo(x, y) {
-
-return x * y;
-
+fun multiply(x, y) {
+  return x * y;
 }
 
-  
-
-kaddo Math;
-
+kaddo Calc;
 ```
 
-  
-
-**Importing a Module (main.Pava):**
+**Importing that file:**
 
 ```Pava
+pao "calc"; // ".pava" is optional
 
-pao "math"; // Extension (.pava) is optional; system will search /usr/share/pava first.
-
-  
-
-print Math.addTwo(3,5); // Output: 8
-
-print Math.multiplyTwo(2,7); // Output: 14
-
+print Calc.add(3, 5); // 8
+print Calc.multiply(2, 7); // 14
 ```
 
-  
+The name in `pao` is the file. The name after the dot is the `kaddo` name. They do not have to match.
 
-**Module Import Behavior:**
+**Module import behavior:**
 
 1. If `PAVA_LIB_DIR` is set, the interpreter looks there first. Otherwise it looks in `/usr/share/pava`
-
 2. If the file is not there, it looks in the working directory
-
 3. The `pao` statement ignores the extension if not provided
-
 4. The module file must end with a `kaddo` statement
-
 5. When imported, the module's exported namespace is accessible via dot notation
+
+From this repository, before install:
+
+```
+PAVA_LIB_DIR=src/main/lib ./pava test.pava
+```
 
 ## Standard libraries
 
-The files in `src/main/lib` are the libraries a program can import. Each file ends with `kaddo`, and that name is how you call it. A bad argument returns nil instead of crashing, except where a function below says otherwise.
+The files in `src/main/lib` are the libraries that ship. Each one ends with `kaddo`. A bad argument returns nil instead of crashing, except where a function below says otherwise. Comments on the examples are the return value. In a file those `print`s do not add newlines.
 
-`math` has `add`, `subtract`, `multiply`, `divide`, `mod`, `max`, and `min`. Dividing by zero returns nil.
+### math
 
-`string` has `plain`, `charAt`, `charCodeAt`, `concat`, `startsAt`, `includes`, `startsWith`, `endsWith`, `indexOf`, `lastIndexOf`, `substring`, `replace`, `replaceAll`, `toLower`, `toUpper`, and `trim`. `indexOf` returns -1 when the text is missing. `toLower` and `toUpper` only change A-Z and a-z.
+`add`, `subtract`, `multiply`, `divide`, `mod`, `max`, `min`.
 
-`array` has `show`, `push`, `pop`, `join`, `setAt`, `fixedArray`, `slice`, `reverse`, `contains`, `first`, `last`, and `isEmpty`. `push`, `pop`, and `setAt` return a new array. `pop` on an empty array returns an empty array. `setAt` fills the gap with nil when the index is past the end.
+`divide` and `mod` return nil when the divisor is 0. `mod` keeps the sign of the divisor. `mod(-5, -3)` is -2. `mod(10, -3)` is -2. `mod(6, -3)` is 0.
 
-`stack` has `push`, `pop`, `peek`, and `isEmpty`. A stack is an array, and the top is the last element. `peek` on an empty stack is nil.
+```Pava
+pao "math";
 
-`map` has `empty`, `pair`, `copy`, `append`, `set`, `get`, `has`, `remove`, `keys`, `values`, and `size`. A map is an array of pairs, because the language has no map value. `get` is nil when the key is missing and also when the stored value is nil. `has` tells those apart.
+print Math.add(3, 5); // 8
+print Math.multiply(2, 7); // 14
+print Math.divide(10, 2); // 5
+print Math.divide(1, 0); // nil
+print Math.mod(10, 3); // 1
+print Math.max(-2, 5); // 5
+print Math.min(-1, -4); // -4
+```
 
-`date` has `quot`, `rem`, `civil`, `now`, `utc`, `year`, `month`, `day`, `hour`, `minute`, `second`, and `weekday`. Times are UTC. A time before 1970-01-01 returns nil. `weekday` is 0 on Sunday through 6 on Saturday. `utc` returns nil for a day that does not exist, such as 2021-02-29.
+### string
+
+`plain`, `charAt`, `charCodeAt`, `concat`, `startsAt`, `includes`, `startsWith`, `endsWith`, `indexOf`, `lastIndexOf`, `substring`, `replace`, `replaceAll`, `toLower`, `toUpper`, `trim`.
+
+`indexOf` and `lastIndexOf` return -1 when the text is missing. An empty search is found at 0, and `lastIndexOf` of an empty search returns the length. `substring` takes a start and an end, and the end is not included. `replace` changes the first match. `replaceAll` changes every match. A missing match leaves the string as it is. `toLower` and `toUpper` only change A-Z and a-z. `trim` removes spaces from both ends. `concat` turns a number into text first. `plain(123)` is `123`, while the builtin `string(123)` is `123.0`.
+
+```Pava
+pao "string";
+
+print String.charAt("hello", 0); // h
+print String.charAt("hello", 5); // nil
+print String.indexOf("hello", "ell"); // 1
+print String.indexOf("hello", "x"); // -1
+print String.replace("aaa", "a", "b"); // baa
+print String.replaceAll("hello", "l", "x"); // hexxo
+print String.toLower("A1b"); // a1b
+print String.trim("  a b  "); // a b
+print String.concat(12, "x"); // 12x
+```
+
+### array
+
+`show`, `push`, `pop`, `join`, `setAt`, `fixedArray`, `slice`, `reverse`, `contains`, `first`, `last`, `isEmpty`.
+
+`push`, `pop`, `setAt`, `slice`, and `reverse` return a new array. The old one is left as it is. `pop` of an empty array returns an empty array. `setAt` writes at an index, and if the index is past the end the gap is nil. `slice` takes a start and an end, and the end is not included. `fixedArray(3)` and `fixedArray("3")` both make three nils. `fixedArray(-1)` is nil. `join` places the separator between elements. `show` is how `join` turns one element into text: nil is `nil`, and `1.0` is `1`.
+
+Printing an array directly shows numbers with a trailing `.0`, such as `[1.0, 2.0]`. `join` is the readable form.
+
+```Pava
+pao "array";
+
+let arr = [1, 2, 3];
+arr = Array.push(arr, 4);
+print Array.join(arr, ", "); // 1, 2, 3, 4
+arr = Array.pop(arr);
+print Array.join(arr, ", "); // 1, 2, 3
+print Array.join(Array.reverse([1, 2, 3]), ", "); // 3, 2, 1
+print Array.first([1, 2]); // 1
+print Array.last([]); // nil
+print Array.isEmpty([]); // true
+```
+
+### stack
+
+`push`, `pop`, `peek`, `isEmpty`.
+
+A stack is an array. The top is the last element. `peek` of an empty stack is nil. `pop` of an empty stack returns an empty array.
+
+```Pava
+pao "stack";
+
+let stack = [];
+stack = Stack.push(stack, 1);
+stack = Stack.push(stack, 2);
+print Stack.peek(stack); // 2
+stack = Stack.pop(stack);
+print Stack.peek(stack); // 1
+print Stack.isEmpty([]); // true
+```
+
+### map
+
+`empty`, `pair`, `copy`, `append`, `set`, `get`, `has`, `remove`, `keys`, `values`, `size`.
+
+A map is an array of pairs, because the language has no map value. Each pair is `[key, value]`. `set` returns a new map. A key that is already there is replaced, and the size stays the same. `get` is nil when the key is missing and also when the stored value is nil. `has` tells those apart. `keys` and `values` keep the order the pairs were added. `remove` drops the first pair for that key.
+
+```Pava
+pao "map";
+
+let ages = Map.empty();
+ages = Map.set(ages, "ada", 36);
+ages = Map.set(ages, "bea", 41);
+print Map.get(ages, "ada"); // 36
+print Map.get(ages, "cy"); // nil
+print Map.has(Map.set(Map.empty(), "a", nil), "a"); // true
+print Map.size(ages); // 2
+```
+
+### date
+
+`quot`, `rem`, `civil`, `now`, `utc`, `year`, `month`, `day`, `hour`, `minute`, `second`, `weekday`.
+
+Times are UTC, in milliseconds. `now` is the current time. `utc(year, month, day)` is midnight. Hour, minute, and second default to 0. Month and day are numbered from 1. `weekday` is 0 on Sunday through 6 on Saturday, and 1970-01-01 is 4. A time before 1970-01-01 returns nil. `utc` returns nil for a day that is not real, such as 2021-02-29 or 2024-04-31. 2020-02-29 and 2000-02-29 are real. `quot` and `rem` are whole-number division for a value that is at least 0 and a divisor that is greater than 0. `civil` returns year, month, and day as an array of three numbers.
+
+```Pava
+pao "date";
+
+print Date.utc(1970, 1, 1); // 0
+print Date.year(Date.utc(2020, 2, 29)); // 2020
+print Date.month(Date.utc(2020, 2, 29)); // 2
+print Date.day(Date.utc(2020, 2, 29)); // 29
+print Date.hour(Date.utc(1970, 1, 1, 5, 6, 7)); // 5
+print Date.weekday(0); // 4
+print Date.utc(2021, 2, 29); // nil
+```
 
 ## 🛠️Built-In Functions
 
@@ -714,9 +803,9 @@ print clock() + 75;
 
 ```
 
-1731411035
+1731411035000
 
-1731411110
+1731411035075
 
 ```
 
@@ -852,9 +941,11 @@ print string(123);
 
 ```
 
-123
+123.0
 
 ```
+
+`string(123)` keeps the trailing `.0`. `plain` in the string library drops it, so `plain(123)` is `123`.
 
   
 
@@ -1046,7 +1137,7 @@ Pava is a full-featured scripting language designed for learning language implem
 
   
 
-3.  **Modules:** How to import/export modules and access module members.
+3.  **Modules and libraries:** How to import a file, and the math, string, array, stack, map, and date libraries.
 
   
 

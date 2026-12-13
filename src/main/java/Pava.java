@@ -116,7 +116,7 @@ class Pava {
                 System.out.println("PavaLang 1.0.0");
                 System.out.println("Author: @raz0229");
                 System.out.println();
-                System.out.println("For help on syntax or licese:");
+                System.out.println("For help on syntax or license:");
                 System.out.println("https://github.com/raz0229/pavalang");
                 System.out.println("-------------------------------------");
                 continue;
