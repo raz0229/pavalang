@@ -73,6 +73,7 @@ Other distros:
 - [🔢 Index Access and Assignment](#index-access-and-assignment)
 - [📏 Fixed-Size Array Declarations](#fixed-size-array-declarations)
 - [📂 Modules](#modules)
+- [Standard libraries](#standard-libraries)
 - [🛠️ Built-In Functions](#built-in-functions)
 - [📜 Code Examples](#code-examples)
 - [⚠️ Error Handling](#error-handling)
@@ -613,7 +614,7 @@ Modules are separate Pava files that can contain function definitions and variab
 
   
 
-**Module File Example (math.Pava):**
+**Module file example:**
 
 ```Pava
 
@@ -657,9 +658,9 @@ print Math.multiplyTwo(2,7); // Output: 14
 
 **Module Import Behavior:**
 
-1. The interpreter first searches for the module in `/usr/share/pava`
+1. If `PAVA_LIB_DIR` is set, the interpreter looks there first. Otherwise it looks in `/usr/share/pava`
 
-2. If not found, it searches in the working directory
+2. If the file is not there, it looks in the working directory
 
 3. The `pao` statement ignores the extension if not provided
 
@@ -667,8 +668,21 @@ print Math.multiplyTwo(2,7); // Output: 14
 
 5. When imported, the module's exported namespace is accessible via dot notation
 
-  
-  
+## Standard libraries
+
+The files in `src/main/lib` are the libraries a program can import. Each file ends with `kaddo`, and that name is how you call it. A bad argument returns nil instead of crashing, except where a function below says otherwise.
+
+`math` has `add`, `subtract`, `multiply`, `divide`, `mod`, `max`, and `min`. Dividing by zero returns nil.
+
+`string` has `plain`, `charAt`, `charCodeAt`, `concat`, `startsAt`, `includes`, `startsWith`, `endsWith`, `indexOf`, `lastIndexOf`, `substring`, `replace`, `replaceAll`, `toLower`, `toUpper`, and `trim`. `indexOf` returns -1 when the text is missing. `toLower` and `toUpper` only change A-Z and a-z.
+
+`array` has `show`, `push`, `pop`, `join`, `setAt`, `fixedArray`, `slice`, `reverse`, `contains`, `first`, `last`, and `isEmpty`. `push`, `pop`, and `setAt` return a new array. `pop` on an empty array returns an empty array. `setAt` fills the gap with nil when the index is past the end.
+
+`stack` has `push`, `pop`, `peek`, and `isEmpty`. A stack is an array, and the top is the last element. `peek` on an empty stack is nil.
+
+`map` has `empty`, `pair`, `copy`, `append`, `set`, `get`, `has`, `remove`, `keys`, `values`, and `size`. A map is an array of pairs, because the language has no map value. `get` is nil when the key is missing and also when the stored value is nil. `has` tells those apart.
+
+`date` has `quot`, `rem`, `civil`, `now`, `utc`, `year`, `month`, `day`, `hour`, `minute`, `second`, and `weekday`. Times are UTC. A time before 1970-01-01 returns nil. `weekday` is 0 on Sunday through 6 on Saturday. `utc` returns nil for a day that does not exist, such as 2021-02-29.
 
 ## 🛠️Built-In Functions
 

@@ -1,41 +1,86 @@
-// Array.pava
+// array.pava
+// author: talhaabidj
+
+// show(value)
+// Returns value as text. Numbers drop a trailing ".0".
+fun show(value) {
+  if (value == nil) {
+    return "nil";
+  }
+  if (typeof(value) == "STRING") {
+    return value;
+  }
+  if (typeof(value) == "BOOLEAN") {
+    if (value) {
+      return "true";
+    }
+    return "false";
+  }
+  if (typeof(value) == "NUMBER") {
+    let raw = string(value);
+    let n = length(raw);
+    if (n >= 2 and raw[n - 2] == "." and raw[n - 1] == "0") {
+      let out = "";
+      let i = 0;
+      while (i < n - 2) {
+        out = out + raw[i];
+        i = i + 1;
+      }
+      return out;
+    }
+    return raw;
+  }
+  return "";
+}
 
 // push(arr, value)
-// Returns a new array that is a copy of arr with the given value appended at the end.
+// Returns a new array with value added at the end.
 fun push(arr, value) {
+  if (typeof(arr) != "OBJECT") {
+    return nil;
+  }
   let len = length(arr);
-  let newArr[len+1];
+  let next[len + 1];
   let i = 0;
   while (i < len) {
-    newArr[i] = arr[i];
+    next[i] = arr[i];
     i = i + 1;
   }
-  newArr[len] = value;
-  return newArr;
+  next[len] = value;
+  return next;
 }
 
 // pop(arr)
-// Returns a new array that is a copy of arr with the last element removed.
+// Returns a new array with the last element removed. An empty array stays empty.
 fun pop(arr) {
-  let len = length(arr)-1;
-  let newArr[len];
+  if (typeof(arr) != "OBJECT") {
+    return nil;
+  }
+  let len = length(arr);
+  if (len == 0) {
+    let empty[0];
+    return empty;
+  }
+  let next[len - 1];
   let i = 0;
-  while (i < len) {
-    newArr[i] = arr[i];
+  while (i < len - 1) {
+    next[i] = arr[i];
     i = i + 1;
   }
-  return newArr;
+  return next;
 }
 
 // join(arr, separator)
-// Concatenates the string representation of each element in arr,
-// inserting the separator between elements.
+// Returns the elements as one string, with separator between them.
 fun join(arr, separator) {
+  if (typeof(arr) != "OBJECT" or typeof(separator) != "STRING") {
+    return nil;
+  }
   let result = "";
   let len = length(arr);
   let i = 0;
   while (i < len) {
-    result = result + string(arr[i]);
+    result = result + show(arr[i]);
     if (i < len - 1) {
       result = result + separator;
     }
@@ -45,41 +90,122 @@ fun join(arr, separator) {
 }
 
 // setAt(arr, index, value)
-// Returns a new array that is a copy of arr with value assigned at the given index.
-// If index is within bounds, it replaces that element; if index is equal to the current length,
-// the array is grown by one (and any intermediate missing elements are filled with nil).
+// Returns a new array with value at index. Indexes past the end are filled with nil.
 fun setAt(arr, index, value) {
+  if (typeof(arr) != "OBJECT" or typeof(index) != "NUMBER" or index < 0) {
+    return nil;
+  }
   let len = length(arr);
-  let newArr[len];
+  let size = len;
+  if (index >= len) {
+    size = index + 1;
+  }
+  let next[size];
   let i = 0;
-  // Copy existing elements.
   while (i < len) {
-    newArr[i] = arr[i];
+    next[i] = arr[i];
     i = i + 1;
   }
-  // If index is greater than the current length, fill missing indices with nil.
   while (i < index) {
-    newArr[i] = nil;
+    next[i] = nil;
     i = i + 1;
   }
-  newArr[index] = value;
-  return newArr;
+  next[index] = value;
+  return next;
 }
 
-// Fixed-size array declaration.
-// Declares an array of a fixed size (all elements initially nil).
-// Example: let arr[3];
+// fixedArray(size)
+// Returns an array of that many nil elements. A numeric string is accepted.
 fun fixedArray(size) {
-  let n = number(size);
-  let intSize = n; // Assuming n is a number.
-  let arr[intSize];
-  let i = 0;
-  while (i < intSize) {
-    arr[i] = nil;
-    i = i + 1;
+  if (typeof(size) == "STRING") {
+    size = number(size);
   }
+  if (typeof(size) != "NUMBER" or size < 0) {
+    return nil;
+  }
+  let arr[size];
   return arr;
 }
 
+// slice(arr, start, end)
+// Returns the elements from start up to, but not including, end.
+fun slice(arr, start, end) {
+  if (typeof(arr) != "OBJECT" or typeof(start) != "NUMBER" or typeof(end) != "NUMBER") {
+    return nil;
+  }
+  let len = length(arr);
+  if (start < 0 or end > len or start > end) {
+    return nil;
+  }
+  let next[end - start];
+  let i = 0;
+  while (i < end - start) {
+    next[i] = arr[start + i];
+    i = i + 1;
+  }
+  return next;
+}
+
+// reverse(arr)
+// Returns a new array with the elements in the opposite order.
+fun reverse(arr) {
+  if (typeof(arr) != "OBJECT") {
+    return nil;
+  }
+  let len = length(arr);
+  let next[len];
+  let i = 0;
+  while (i < len) {
+    next[i] = arr[len - 1 - i];
+    i = i + 1;
+  }
+  return next;
+}
+
+// contains(arr, value)
+// Returns true when value is an element of arr.
+fun contains(arr, value) {
+  if (typeof(arr) != "OBJECT") {
+    return nil;
+  }
+  let i = 0;
+  while (i < length(arr)) {
+    if (arr[i] == value) {
+      return true;
+    }
+    i = i + 1;
+  }
+  return false;
+}
+
+// first(arr)
+// Returns the first element, or nil when arr is empty.
+fun first(arr) {
+  if (typeof(arr) != "OBJECT" or length(arr) == 0) {
+    return nil;
+  }
+  return arr[0];
+}
+
+// last(arr)
+// Returns the last element, or nil when arr is empty.
+fun last(arr) {
+  if (typeof(arr) != "OBJECT" or length(arr) == 0) {
+    return nil;
+  }
+  return arr[length(arr) - 1];
+}
+
+// isEmpty(arr)
+// Returns true when arr has no elements.
+fun isEmpty(arr) {
+  if (typeof(arr) != "OBJECT") {
+    return nil;
+  }
+  if (length(arr) == 0) {
+    return true;
+  }
+  return false;
+}
 
 kaddo Array;
