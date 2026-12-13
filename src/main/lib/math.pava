@@ -29,21 +29,68 @@ fun divide(a, b) {
 }
 
 // mod(a, b)
-// Returns the remainder after division.
+// Returns the remainder of a divided by b, with the sign of b.
+// A zero divisor returns nil.
 fun mod(a, b) {
-  return a % b;
+  if (b == 0) {
+    return nil;
+  }
+  let divisor = b;
+  if (b < 0) {
+    divisor = -b;
+  }
+  let value = a;
+  if (a < 0) {
+    value = -a;
+  }
+  // shortcut: exact for integers up to 2^53, use a wider number past that
+  if (value >= divisor) {
+    let chunk = divisor;
+    let grown = chunk;
+    while (chunk + chunk <= value) {
+      grown = chunk + chunk;
+      // Doubling stops growing on a non-finite number, which is what would spin.
+      if (grown == chunk) {
+        return nil;
+      }
+      chunk = grown;
+    }
+    while (chunk >= divisor) {
+      if (value >= chunk) {
+        value = value - chunk;
+      }
+      chunk = chunk / 2;
+    }
+  }
+  if (a < 0) {
+    if (value != 0) {
+      value = divisor - value;
+    }
+  }
+  if (b < 0) {
+    if (value != 0) {
+      value = value + b;
+    }
+  }
+  return value;
 }
 
 // max(a, b)
 // Returns the larger of two numbers.
 fun max(a, b) {
-  return a > b ? a : b;
+  if (a > b) {
+    return a;
+  }
+  return b;
 }
 
 // min(a, b)
 // Returns the smaller of two numbers.
 fun min(a, b) {
-  return a < b ? a : b;
+  if (a < b) {
+    return a;
+  }
+  return b;
 }
 
 kaddo Math;

@@ -42,6 +42,30 @@ public class Interpreter {
         }
     }
 
+    // Run source in this environment. The result is the last expression, or null.
+    public Object eval(String source) {
+        Lexer lexer = new Lexer(source);
+        List<Token> tokens = lexer.scanTokens();
+        if (lexer.errorCode != 0) {
+            throw new RuntimeException("Lexical error");
+        }
+        List<Stmt> statements = new Parser(tokens).parse();
+        Object result = null;
+        try {
+            for (Stmt stmt : statements) {
+                if (stmt instanceof Stmt.Expression) {
+                    result = evaluate(((Stmt.Expression) stmt).expression);
+                } else {
+                    execute(stmt);
+                    result = null;
+                }
+            }
+        } catch (RuntimeError error) {
+            throw new RuntimeException(error.getMessage());
+        }
+        return result;
+    }
+
     private void execute(Stmt stmt) {
         stmt.accept(new Stmt.Visitor<Void>() {
             @Override
